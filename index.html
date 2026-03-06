@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>セキュリティマネージャー ロール定義 | CSIJ</title>
+  <meta name="description" content="CSIJ人材分科会が定義する新ロール「セキュリティマネージャー」。体制図には現れない、しかし対策の成否を分ける事実上のリーダーの役割を明確にします。" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'csij-navy':      '#1B1464',
+            'csij-navy-dark': '#130e4a',
+            'csij-blue':      '#4A90D9',
+            'csij-light-blue':'#E8F0FE',
+            'csij-gray':      '#F5F5F5',
+            'csij-text':      '#333333',
+            'csij-red':       '#E74C3C',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ===== ベース ===== */
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      color: #333333;
+      scroll-behavior: smooth;
+    }
+
+    /* ===== ヒーロー背景グラデーション（水色波形） ===== */
+    .hero-bg {
+      background: linear-gradient(160deg, #1B1464 0%, #2a4a9e 40%, #4A90D9 80%, #7bb8f0 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg::before {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 80px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80'%3E%3Cpath fill='%23ffffff' fill-opacity='1' d='M0,40 C360,80 720,0 1080,40 C1260,60 1380,50 1440,40 L1440,80 L0,80 Z'/%3E%3C/svg%3E") no-repeat bottom center;
+      background-size: cover;
+    }
+
+    /* ===== セクション波区切り ===== */
+    .wave-bottom-gray::after {
+      content: '';
+      display: block;
+      height: 60px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60'%3E%3Cpath fill='%23F5F5F5' d='M0,30 C360,60 720,0 1080,30 C1260,45 1380,38 1440,30 L1440,60 L0,60 Z'/%3E%3C/svg%3E") no-repeat bottom center;
+      background-size: cover;
+      margin-top: -1px;
+    }
+
+    /* ===== フェードイン ===== */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== チェックリスト ===== */
+    .checklist-item {
+      cursor: pointer;
+      user-select: none;
+    }
+    .checklist-item input[type="checkbox"]:checked + span {
+      text-decoration: line-through;
+      color: #888;
+    }
+    .check-count {
+      transition: color 0.3s;
+    }
+
+    /* ===== ヘッダー固定 ===== */
+    header {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* ===== カッツモデル三角形 ===== */
+    .katz-bar {
+      transition: width 0.8s ease;
+    }
+
+    /* ===== テーブル ===== */
+    table {
+      border-collapse: collapse;
+    }
+  </style>
+</head>
+<body class="bg-white text-csij-text">
+
+<!-- ================================================
+     HEADER
+================================================= -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-csij-navy/95 shadow-lg">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <!-- ロゴ -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-md bg-csij-blue flex items-center justify-center flex-shrink-0">
+          <svg viewBox="0 0 36 36" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 4L6 9v9c0 7.18 5.14 13.9 12 15.5C24.86 31.9 30 25.18 30 18V9L18 4z" fill="#fff" fill-opacity="0.9"/>
+            <path d="M14 18l3 3 6-6" stroke="#1B1464" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-white font-bold text-sm tracking-widest">CSIJ</div>
+          <div class="text-csij-blue text-xs tracking-wide hidden sm:block">Cyber Security Initiative for Japan</div>
+        </div>
+      </a>
+
+      <!-- ナビ（デスクトップ） -->
+      <nav class="hidden md:flex items-center gap-6 text-sm text-white/80">
+        <a href="#problem"     class="hover:text-white transition-colors">課題</a>
+        <a href="#what"        class="hover:text-white transition-colors">ロールとは</a>
+        <a href="#roles"       class="hover:text-white transition-colors">役割</a>
+        <a href="#skills"      class="hover:text-white transition-colors">スキル</a>
+        <a href="#target"      class="hover:text-white transition-colors">対象企業</a>
+        <a href="#cta" class="bg-csij-blue hover:bg-blue-400 text-white px-4 py-1.5 rounded-full transition-colors font-medium">
+          資料ダウンロード
+        </a>
+      </nav>
+
+      <!-- ハンバーガー（モバイル） -->
+      <button id="menu-btn" class="md:hidden text-white p-2 rounded-md" aria-label="メニュー">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path id="menu-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- モバイルメニュー -->
+  <div id="mobile-menu" class="hidden md:hidden bg-csij-navy border-t border-white/10">
+    <div class="px-4 py-4 flex flex-col gap-3 text-sm text-white/90">
+      <a href="#problem" class="py-2 hover:text-csij-blue transition-colors">課題</a>
+      <a href="#what"    class="py-2 hover:text-csij-blue transition-colors">ロールとは</a>
+      <a href="#roles"   class="py-2 hover:text-csij-blue transition-colors">役割</a>
+      <a href="#skills"  class="py-2 hover:text-csij-blue transition-colors">スキル</a>
+      <a href="#target"  class="py-2 hover:text-csij-blue transition-colors">対象企業</a>
+      <a href="#cta"     class="bg-csij-blue text-white text-center py-2 rounded-lg font-medium mt-2">資料ダウンロード</a>
+    </div>
+  </div>
+</header>
+
+
+<!-- ================================================
+     [1] ヒーローセクション
+================================================= -->
+<section class="hero-bg pt-32 pb-32 sm:pt-40 sm:pb-40 min-h-screen flex items-center">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+    <div class="fade-in">
+      <span class="inline-block bg-csij-blue/30 text-white text-xs sm:text-sm font-medium px-4 py-1.5 rounded-full mb-6 border border-csij-blue/50 tracking-wide">
+        CSIJ 人材分科会 ロール定義
+      </span>
+    </div>
+
+    <h1 class="fade-in text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight tracking-tight mb-6" style="transition-delay:0.1s">
+      あなたの会社に、<br />
+      <span class="text-csij-blue">&ldquo;セキュリティの扇の要&rdquo;</span><br />
+      はいますか？
+    </h1>
+
+    <p class="fade-in text-white/85 text-base sm:text-lg leading-relaxed mb-10 max-w-2xl mx-auto" style="transition-delay:0.2s">
+      CSIJ人材分科会が定義する新ロール「<strong class="text-white">セキュリティマネージャー</strong>」。<br class="hidden sm:inline" />
+      体制図には現れない、しかし対策の成否を分ける<em class="not-italic text-csij-blue font-bold">事実上のリーダー</em>——<br class="hidden sm:inline" />
+      その役割を明確にし、企業のサイバーレジリエンス向上を支援します。
+    </p>
+
+    <div class="fade-in flex flex-col sm:flex-row gap-4 justify-center" style="transition-delay:0.3s">
+      <a href="#cta"
+         class="inline-flex items-center justify-center gap-2 bg-white text-csij-navy font-bold px-8 py-4 rounded-full shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all text-sm sm:text-base">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+        </svg>
+        ロール定義資料をダウンロード（無料）
+      </a>
+      <a href="#problem"
+         class="inline-flex items-center justify-center gap-2 border-2 border-white/60 text-white font-medium px-8 py-4 rounded-full hover:bg-white/10 transition-all text-sm sm:text-base">
+        詳しく見る
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </a>
+    </div>
+
+    <!-- スクロールインジケーター -->
+    <div class="mt-16 flex justify-center">
+      <div class="w-6 h-10 border-2 border-white/40 rounded-full flex justify-center pt-2">
+        <div class="w-1 h-2 bg-white/60 rounded-full animate-bounce"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================
+     [2] 問題提起セクション
+================================================= -->
+<section id="problem" class="py-20 sm:py-28 bg-white">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-14 fade-in">
+      <span class="text-csij-blue text-sm font-bold tracking-widest uppercase">Problem</span>
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-csij-navy mt-2 leading-snug">
+        セキュリティ対策が「進む企業」と<br class="hidden sm:inline" />「進まない企業」の違い
+      </h2>
+    </div>
+
+    <p class="fade-in text-base sm:text-lg text-center leading-relaxed text-csij-text max-w-3xl mx-auto mb-14">
+      セキュリティコンサルティングの現場で、繰り返し目にする光景があります。<br />
+      体制は整えた。CSIRTも設置した。CISOも任命した。<br />
+      ——それでも、<strong class="text-csij-navy">対策強化がスムーズに進む企業</strong>と、<strong class="text-csij-red">なかなか進まない企業</strong>がある。<br class="hidden sm:inline" />
+      この違いはどこから生じるのか？
+    </p>
+
+    <!-- 対比カード -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-14">
+      <!-- 進む企業 -->
+      <div class="fade-in bg-gradient-to-br from-csij-light-blue to-blue-50 border border-csij-blue/20 rounded-2xl p-8 shadow-sm">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-10 h-10 rounded-full bg-csij-blue flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-csij-navy">対策が進む企業</h3>
+        </div>
+        <ul class="space-y-3">
+          <li class="flex items-start gap-3">
+            <span class="w-5 h-5 rounded-full bg-csij-blue/20 text-csij-blue flex items-center justify-center flex-shrink-0 mt-0.5 text-xs font-bold">&#10003;</span>
+            <span>意思決定がスムーズ</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-5 h-5 rounded-full bg-csij-blue/20 text-csij-blue flex items-center justify-center flex-shrink-0 mt-0.5 text-xs font-bold">&#10003;</span>
+            <span>計画通りに物事が進む</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-5 h-5 rounded-full bg-csij-blue/20 text-csij-blue flex items-center justify-center flex-shrink-0 mt-0.5 text-xs font-bold">&#10003;</span>
+            <span>変化や改善をおそれない</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-5 h-5 rounded-full bg-csij-blue/20 text-csij-blue flex items-center justify-center flex-shrink-0 mt-0.5 text-xs font-bold">&#10003;</span>
+            <span>外部の助言を自然に受け入れる</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 進まない企業 -->
+      <div class="fade-in bg-gradient-to-br from-red-50 to-orange-50 border border-red-200 rounded-2xl p-8 shadow-sm">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-10 h-10 rounded-full bg-csij-red flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-csij-red">対策が進まない企業</h3>
+        </div>
+        <ul class="space-y-3">
+          <li class="flex items-start gap-3">
+            <span class="w-5 h-5 rounded-full bg-red-100 text-csij-red flex items-center justify-center flex-shrink-0 mt-0.5 text-xs font-bold">&#10007;</span>
+            <span>意思決定が遅い、結論が出ない</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-5 h-5 rounded-full bg-red-100 text-csij-red flex items-center justify-center flex-shrink-0 mt-0.5 text-xs font-bold">&#10007;</span>
+            <span>計画が遅延する</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-5 h-5 rounded-full bg-red-100 text-csij-red flex items-center justify-center flex-shrink-0 mt-0.5 text-xs font-bold">&#10007;</span>
+            <span>変化や改善を嫌う</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-5 h-5 rounded-full bg-red-100 text-csij-red flex items-center justify-center flex-shrink-0 mt-0.5 text-xs font-bold">&#10007;</span>
+            <span>助言が受け入れられない</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 結論コピー -->
+    <div class="fade-in bg-csij-navy rounded-2xl p-8 text-center shadow-xl">
+      <p class="text-white text-base sm:text-lg leading-relaxed">
+        この差を生んでいるのは、体制図には現れてこない
+        <strong class="text-csij-blue text-xl block sm:inline my-2 sm:my-0 sm:mx-1">&ldquo;見えないロール&rdquo;</strong>
+        の存在です。<br />
+        私たちはこの重要な役割を
+        <strong class="text-white text-xl block sm:inline my-2 sm:my-0 sm:mx-1">「セキュリティマネージャー」</strong>
+        と名づけました。
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================
+     [3] セキュリティマネージャーとは
+================================================= -->
+<section id="what" class="py-20 sm:py-28 bg-csij-gray">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-14 fade-in">
+      <span class="text-csij-blue text-sm font-bold tracking-widest uppercase">Definition</span>
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-csij-navy mt-2 leading-snug">
+        セキュリティマネージャー：<br class="hidden sm:inline" />体制図に現れない<span class="text-csij-blue">&ldquo;中枢神経&rdquo;</span>
+      </h2>
+    </div>
+
+    <p class="fade-in text-base sm:text-lg text-center leading-relaxed max-w-3xl mx-auto mb-14">
+      セキュリティマネージャーとは、企業における情報セキュリティ対策の<strong class="text-csij-navy font-bold">事実上のリーダー</strong>です。<br />
+      CISOの定める方針を現場の具体的な行動に変換し、経営層から現場まで<strong class="text-csij-navy font-bold">タテ・ヨコに連携</strong>しながら、<br class="hidden sm:inline"/>
+      対策の全社的な整合性と一貫性を確保します。
+    </p>
+
+    <!-- 組織図ダイアグラム -->
+    <div class="fade-in bg-white rounded-2xl shadow-md p-6 sm:p-8 mb-14 max-w-3xl mx-auto">
+      <p class="text-center text-sm font-bold text-csij-navy mb-6 tracking-wide uppercase">組織内ポジション</p>
+      <div class="flex flex-col items-center gap-4">
+        <!-- 経営層 -->
+        <div class="flex flex-col items-center">
+          <div class="bg-csij-navy text-white text-sm font-bold px-6 py-2.5 rounded-xl shadow">経営層 / 取締役会</div>
+        </div>
+        <div class="flex items-center gap-2 text-csij-blue">
+          <div class="w-px h-6 bg-csij-blue"></div>
+        </div>
+        <!-- CISO -->
+        <div class="bg-csij-blue text-white text-sm font-bold px-6 py-2.5 rounded-xl shadow">CISO</div>
+        <div class="flex items-center gap-2 text-csij-blue">
+          <div class="w-px h-6 bg-csij-blue"></div>
+        </div>
+        <!-- セキュリティマネージャー -->
+        <div class="relative">
+          <div class="bg-gradient-to-r from-csij-blue to-blue-400 text-white text-sm font-black px-8 py-3 rounded-2xl shadow-lg ring-4 ring-csij-blue/30">
+            <span class="block text-xs font-medium opacity-80 mb-0.5">★ ここが空白地帯</span>
+            セキュリティマネージャー
+          </div>
+        </div>
+        <!-- 横の矢印と部門 -->
+        <div class="w-full flex justify-center">
+          <div class="flex items-center gap-2">
+            <div class="w-px h-6 bg-csij-blue mx-auto"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 w-full max-w-md">
+          <div class="bg-csij-light-blue text-csij-navy text-xs font-bold text-center py-2.5 rounded-xl border border-csij-blue/20">IT部門</div>
+          <div class="bg-csij-light-blue text-csij-navy text-xs font-bold text-center py-2.5 rounded-xl border border-csij-blue/20">OT部門</div>
+          <div class="bg-csij-light-blue text-csij-navy text-xs font-bold text-center py-2.5 rounded-xl border border-csij-blue/20">各現場部門</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 特徴グリッド -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-14">
+      <div class="fade-in bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow flex items-start gap-4">
+        <span class="text-3xl flex-shrink-0">&#128100;</span>
+        <div>
+          <p class="font-bold text-csij-navy mb-1">人数</p>
+          <p class="text-sm leading-relaxed">1つの企業に<strong>1名〜複数名</strong><br />（機能として捉えることも可能）</p>
+        </div>
+      </div>
+      <div class="fade-in bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow flex items-start gap-4">
+        <span class="text-3xl flex-shrink-0">&#127919;</span>
+        <div>
+          <p class="font-bold text-csij-navy mb-1">立場</p>
+          <p class="text-sm leading-relaxed">情報セキュリティ対策の<br /><strong>事実上のリーダー</strong></p>
+        </div>
+      </div>
+      <div class="fade-in bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow flex items-start gap-4">
+        <span class="text-3xl flex-shrink-0">&#128269;</span>
+        <div>
+          <p class="font-bold text-csij-navy mb-1">知識</p>
+          <p class="text-sm leading-relaxed">セキュリティ全般に<br /><strong>広い知見</strong>をもつ</p>
+        </div>
+      </div>
+      <div class="fade-in bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow flex items-start gap-4">
+        <span class="text-3xl flex-shrink-0">&#127981;</span>
+        <div>
+          <p class="font-bold text-csij-navy mb-1">業務理解</p>
+          <p class="text-sm leading-relaxed">自社の<strong>事業リスクやIT/OT環境</strong>を<br />よく理解している</p>
+        </div>
+      </div>
+      <div class="fade-in bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow flex items-start gap-4">
+        <span class="text-3xl flex-shrink-0">&#129309;</span>
+        <div>
+          <p class="font-bold text-csij-navy mb-1">社内影響力</p>
+          <p class="text-sm leading-relaxed">経営層から現場まで、<br />社内で<strong>顔が利く</strong></p>
+        </div>
+      </div>
+      <div class="fade-in bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow flex items-start gap-4">
+        <span class="text-3xl flex-shrink-0">&#128172;</span>
+        <div>
+          <p class="font-bold text-csij-navy mb-1">調整力</p>
+          <p class="text-sm leading-relaxed">この人が発言した方向に<br /><strong>自然とまとまる</strong>存在</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- なぜ見えないのか -->
+    <div class="fade-in bg-csij-light-blue border border-csij-blue/30 rounded-2xl p-6 sm:p-8 max-w-3xl mx-auto">
+      <h3 class="text-csij-navy font-bold text-lg mb-3">なぜ体制図に現れないのか？</h3>
+      <p class="text-sm sm:text-base leading-relaxed text-csij-text">
+        セキュリティマネージャーが見えにくいのは、企業ごとに様々な形をとり得るためです。<br />
+        CISOのブレーン、情報セキュリティ部門の長、現場部門のセキュリティに詳しい人——<br />
+        呼び名や所属は違えど、この役割を果たしている方は、<strong class="text-csij-navy">実はすでに多くの企業にいるはずです。</strong>
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================
+     [4] 具体的な役割
+================================================= -->
+<section id="roles" class="py-20 sm:py-28 bg-white">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-14 fade-in">
+      <span class="text-csij-blue text-sm font-bold tracking-widest uppercase">Role</span>
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-csij-navy mt-2 leading-snug">
+        「何をするか」ではなく<br class="hidden sm:inline" /><span class="text-csij-blue">「どう動くか」</span>がポイント
+      </h2>
+    </div>
+
+    <p class="fade-in text-base sm:text-lg text-center leading-relaxed max-w-3xl mx-auto mb-14">
+      守備範囲は広い。しかし自ら手を動かすことより、<strong class="text-csij-navy font-bold">指示や助言（方向づけ）</strong>がベースになります。<br />
+      求められるのは<strong class="text-csij-navy font-bold">コンセプチュアルスキル</strong>と<strong class="text-csij-navy font-bold">ヒューマンスキル</strong>です。
+    </p>
+
+    <!-- 役割3カード -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="fade-in bg-gradient-to-b from-csij-navy to-blue-900 text-white rounded-2xl p-7 shadow-xl">
+        <div class="w-12 h-12 bg-csij-blue/30 rounded-xl flex items-center justify-center mb-5">
+          <svg class="w-6 h-6 text-csij-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-base mb-4 text-csij-blue">セキュリティ戦略の遂行</h3>
+        <ul class="text-sm space-y-2 text-white/85 leading-relaxed">
+          <li class="flex items-start gap-2"><span class="text-csij-blue mt-1">&#9654;</span>対応計画の立案</li>
+          <li class="flex items-start gap-2"><span class="text-csij-blue mt-1">&#9654;</span>セキュリティ関連文書の作成・見直し</li>
+          <li class="flex items-start gap-2"><span class="text-csij-blue mt-1">&#9654;</span>動向把握・情報収集</li>
+          <li class="flex items-start gap-2"><span class="text-csij-blue mt-1">&#9654;</span>製品・サービスの導入企画・選定</li>
+          <li class="flex items-start gap-2"><span class="text-csij-blue mt-1">&#9654;</span>脆弱性対応指示</li>
+          <li class="flex items-start gap-2"><span class="text-csij-blue mt-1">&#9654;</span>人材育成・教育企画</li>
+          <li class="flex items-start gap-2"><span class="text-csij-blue mt-1">&#9654;</span>点検活動の企画</li>
+        </ul>
+      </div>
+
+      <div class="fade-in bg-gradient-to-b from-csij-navy to-blue-900 text-white rounded-2xl p-7 shadow-xl">
+        <div class="w-12 h-12 bg-csij-blue/30 rounded-xl flex items-center justify-center mb-5">
+          <svg class="w-6 h-6 text-csij-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-base mb-4 text-csij-blue">関係各所との連携</h3>
+        <ul class="text-sm space-y-2 text-white/85 leading-relaxed">
+          <li class="flex items-start gap-2"><span class="text-csij-blue mt-1">&#9654;</span>社内各部署への指示・助言</li>
+          <li class="flex items-start gap-2"><span class="text-csij-blue mt-1">&#9654;</span>外部団体への参加</li>
+          <li class="flex items-start gap-2 mt-2 pt-2 border-t border-white/10"><span class="text-csij-blue/60 mt-1 text-xs">例）</span><span class="text-white/60 text-xs">ISAC、NCA 等のコミュニティ参加</span></li>
+        </ul>
+      </div>
+
+      <div class="fade-in bg-gradient-to-b from-csij-navy to-blue-900 text-white rounded-2xl p-7 shadow-xl">
+        <div class="w-12 h-12 bg-csij-blue/30 rounded-xl flex items-center justify-center mb-5">
+          <svg class="w-6 h-6 text-csij-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-base mb-4 text-csij-blue">インシデントハンドリング</h3>
+        <ul class="text-sm space-y-2 text-white/85 leading-relaxed">
+          <li class="flex items-start gap-2"><span class="text-csij-blue mt-1">&#9654;</span>インシデント対応支援</li>
+          <li class="flex items-start gap-2"><span class="text-csij-blue mt-1">&#9654;</span>再発防止策の全社水平展開</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================
+     [5] 求められるスキル（カッツモデル）
+================================================= -->
+<section id="skills" class="py-20 sm:py-28 bg-csij-gray">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-14 fade-in">
+      <span class="text-csij-blue text-sm font-bold tracking-widest uppercase">Skills</span>
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-csij-navy mt-2 leading-snug">
+        テクニカルスキルだけでは足りない
+      </h2>
+    </div>
+
+    <p class="fade-in text-base sm:text-lg text-center leading-relaxed max-w-3xl mx-auto mb-14">
+      セキュリティマネージャーは管理者としての動きが求められるため、カッツモデルに基づき<br class="hidden sm:inline" />
+      <strong class="text-csij-navy font-bold">コンセプチュアルスキル</strong>と<strong class="text-csij-navy font-bold">ヒューマンスキル</strong>の重要性が高くなります。
+    </p>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+      <!-- スキルカード -->
+      <div class="space-y-5">
+        <!-- ヒューマンスキル -->
+        <div class="fade-in bg-white rounded-2xl p-6 shadow-sm border-l-4 border-csij-blue">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-csij-blue rounded-xl flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-csij-blue uppercase tracking-wider">最重要</p>
+              <h3 class="font-bold text-csij-navy text-base">ヒューマンスキル（リーダーシップ・コーチング力）</h3>
+            </div>
+          </div>
+          <ul class="text-sm space-y-2 text-csij-text leading-relaxed">
+            <li class="flex items-start gap-2"><span class="text-csij-blue font-bold">&#8226;</span>対策の方向性を示し、正しく導く</li>
+            <li class="flex items-start gap-2"><span class="text-csij-blue font-bold">&#8226;</span>組織横断的な協調を促し、牽引する</li>
+            <li class="flex items-start gap-2"><span class="text-csij-blue font-bold">&#8226;</span>担当者からの相談に応じ、解決策を示す</li>
+          </ul>
+          <!-- 重要度バー -->
+          <div class="mt-4 flex items-center gap-3">
+            <span class="text-xs text-gray-500 w-16 flex-shrink-0">重要度</span>
+            <div class="flex-1 bg-gray-100 rounded-full h-2.5">
+              <div class="bg-csij-blue h-2.5 rounded-full katz-bar" style="width:0%" data-width="90%"></div>
+            </div>
+            <span class="text-xs font-bold text-csij-blue w-8">高</span>
+          </div>
+        </div>
+
+        <!-- コンセプチュアルスキル -->
+        <div class="fade-in bg-white rounded-2xl p-6 shadow-sm border-l-4 border-indigo-400">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-indigo-400 rounded-xl flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-indigo-400 uppercase tracking-wider">重要</p>
+              <h3 class="font-bold text-csij-navy text-base">コンセプチュアルスキル（論理的思考）</h3>
+            </div>
+          </div>
+          <ul class="text-sm space-y-2 text-csij-text leading-relaxed">
+            <li class="flex items-start gap-2"><span class="text-indigo-400 font-bold">&#8226;</span>セキュリティリスクを特定し、優先度を決定できる</li>
+            <li class="flex items-start gap-2"><span class="text-indigo-400 font-bold">&#8226;</span>妥当な計画を策定し、実現に必要な行動をとれる</li>
+            <li class="flex items-start gap-2"><span class="text-indigo-400 font-bold">&#8226;</span>施策の結果からフィードバックし、改善を行える</li>
+          </ul>
+          <div class="mt-4 flex items-center gap-3">
+            <span class="text-xs text-gray-500 w-16 flex-shrink-0">重要度</span>
+            <div class="flex-1 bg-gray-100 rounded-full h-2.5">
+              <div class="bg-indigo-400 h-2.5 rounded-full katz-bar" style="width:0%" data-width="80%"></div>
+            </div>
+            <span class="text-xs font-bold text-indigo-400 w-8">高</span>
+          </div>
+        </div>
+
+        <!-- テクニカルスキル -->
+        <div class="fade-in bg-white rounded-2xl p-6 shadow-sm border-l-4 border-gray-400">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-gray-400 rounded-xl flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">基礎</p>
+              <h3 class="font-bold text-csij-navy text-base">テクニカルスキル（セキュリティ知識）</h3>
+            </div>
+          </div>
+          <ul class="text-sm space-y-2 text-csij-text leading-relaxed">
+            <li class="flex items-start gap-2"><span class="text-gray-400 font-bold">&#8226;</span>CISSP / 情報処理安全確保支援士レベルの知識が目安</li>
+            <li class="flex items-start gap-2"><span class="text-gray-400 font-bold">&#8226;</span>脆弱性情報の日常的な収集、脅威インテリジェンスの統合分析</li>
+          </ul>
+          <div class="mt-4 flex items-center gap-3">
+            <span class="text-xs text-gray-500 w-16 flex-shrink-0">重要度</span>
+            <div class="flex-1 bg-gray-100 rounded-full h-2.5">
+              <div class="bg-gray-400 h-2.5 rounded-full katz-bar" style="width:0%" data-width="60%"></div>
+            </div>
+            <span class="text-xs font-bold text-gray-400 w-8">中</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 強調ボックス -->
+      <div class="fade-in">
+        <div class="bg-csij-navy rounded-2xl p-8 text-white shadow-xl mb-6">
+          <div class="flex items-start gap-4 mb-5">
+            <div class="w-10 h-10 bg-csij-blue/30 rounded-xl flex items-center justify-center flex-shrink-0">
+              <svg class="w-6 h-6 text-csij-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <h3 class="font-bold text-csij-blue text-lg leading-snug">最重要ポイント</h3>
+          </div>
+          <p class="text-white/90 text-sm sm:text-base leading-relaxed">
+            セキュリティ知識より重要なのは、<strong class="text-white text-base">自社に関する深い理解</strong>です。<br /><br />
+            事業リスク、IT/OT環境、セキュリティ文化、組織構成や人間関係——<br /><br />
+            これが、<strong class="text-csij-blue">ユーザ企業側の人材でなければならない</strong>最大の理由です。<br /><br />
+            セキュリティ対策の最適化（テーラリング）は、外部支援だけでは行き届きません。
+          </p>
+        </div>
+
+        <!-- カッツモデル図 -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm">
+          <p class="text-center text-sm font-bold text-csij-navy mb-5">カッツモデルにおける位置づけ</p>
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs text-gray-500 mb-1">
+                <span>トップマネジメント（経営層）</span>
+              </div>
+              <div class="flex gap-1 h-8">
+                <div class="flex-1 bg-csij-light-blue rounded flex items-center justify-center text-xs font-bold text-csij-blue">コンセプチュアル</div>
+                <div class="w-1/3 bg-csij-blue/20 rounded flex items-center justify-center text-xs text-csij-navy">ヒューマン</div>
+                <div class="w-1/5 bg-gray-100 rounded flex items-center justify-center text-xs text-gray-500">技術</div>
+              </div>
+            </div>
+            <div class="relative">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-bold text-csij-blue">ミドルマネジメント <span class="text-csij-red">← セキュリティマネージャー</span></span>
+              </div>
+              <div class="flex gap-1 h-8 ring-2 ring-csij-red rounded-lg overflow-hidden">
+                <div class="w-1/3 bg-csij-light-blue rounded-l flex items-center justify-center text-xs font-bold text-csij-blue">コンセプチュアル</div>
+                <div class="flex-1 bg-csij-blue/30 flex items-center justify-center text-xs font-bold text-csij-navy">ヒューマン ★</div>
+                <div class="w-1/4 bg-gray-100 rounded-r flex items-center justify-center text-xs text-gray-500">技術</div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs text-gray-500 mb-1">
+                <span>ロワーマネジメント（現場担当）</span>
+              </div>
+              <div class="flex gap-1 h-8">
+                <div class="w-1/5 bg-csij-light-blue rounded flex items-center justify-center text-xs text-csij-blue">概念</div>
+                <div class="w-1/3 bg-csij-blue/20 rounded flex items-center justify-center text-xs text-csij-navy">ヒューマン</div>
+                <div class="flex-1 bg-gray-200 rounded flex items-center justify-center text-xs font-bold text-gray-600">テクニカル ★</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================
+     [6] 政府フレームワークとの整合性
+================================================= -->
+<section id="framework" class="py-20 sm:py-28 bg-white">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-14 fade-in">
+      <span class="text-csij-blue text-sm font-bold tracking-widest uppercase">Framework</span>
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-csij-navy mt-2 leading-snug">
+        経産省・IPAの<span class="text-csij-blue">「セキュリティ統括機能」</span><br class="hidden sm:inline" />と同じ方向性
+      </h2>
+    </div>
+
+    <p class="fade-in text-base sm:text-lg text-center leading-relaxed max-w-3xl mx-auto mb-14">
+      経済産業省およびIPAが策定した「ITSS+ セキュリティ分野」では、セキュリティ関連業務17分野の1つとして<strong class="text-csij-navy font-bold">「セキュリティ統括」</strong>が定義されています。<br />
+      「サイバーセキュリティ体制構築・人材確保の手引き 第2版」で示された<strong class="text-csij-navy font-bold">セキュリティ統括機能</strong>は、<br class="hidden sm:inline" />
+      CSIJのセキュリティマネージャーとほぼ同等のタスクを想定しています。
+    </p>
+
+    <!-- 比較テーブル -->
+    <div class="fade-in overflow-x-auto mb-10">
+      <table class="w-full min-w-[600px] rounded-2xl overflow-hidden shadow-md">
+        <thead>
+          <tr class="bg-csij-navy text-white">
+            <th class="py-4 px-5 text-left text-sm font-bold w-1/4"></th>
+            <th class="py-4 px-5 text-left text-sm font-bold">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-gray-400 inline-block"></span>
+                セキュリティ統括（経産省・IPA）
+              </div>
+            </th>
+            <th class="py-4 px-5 text-left text-sm font-bold">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-csij-blue inline-block"></span>
+                セキュリティマネージャー（CSIJ）
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody class="text-sm">
+          <tr class="bg-csij-gray">
+            <td class="py-4 px-5 font-bold text-csij-navy">フォーカス</td>
+            <td class="py-4 px-5 text-csij-text">機能<br /><span class="text-gray-500 text-xs">（部署・チーム・1人など様々）</span></td>
+            <td class="py-4 px-5 font-bold text-csij-navy"><strong class="text-csij-blue">人</strong><br /><span class="text-gray-500 text-xs font-normal">（どんなスキル・マインドの人材か）</span></td>
+          </tr>
+          <tr class="bg-white">
+            <td class="py-4 px-5 font-bold text-csij-navy">タスク</td>
+            <td class="py-4 px-5 text-csij-text">方針策定補佐 / 実務 / 支援</td>
+            <td class="py-4 px-5 text-csij-navy font-medium">同等<span class="text-csij-blue font-bold">（＋ヒューマンスキル観点を追加）</span></td>
+          </tr>
+          <tr class="bg-csij-gray">
+            <td class="py-4 px-5 font-bold text-csij-navy">位置づけ</td>
+            <td class="py-4 px-5 text-csij-text">経営層やCISOを補佐する機能</td>
+            <td class="py-4 px-5 font-bold text-csij-navy">現場の<span class="text-csij-blue">事実上のリーダー</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 出典 -->
+    <div class="fade-in bg-csij-light-blue border border-csij-blue/30 rounded-xl p-5 max-w-2xl mx-auto text-sm">
+      <p class="font-bold text-csij-navy mb-1">出典</p>
+      <p class="text-csij-text leading-relaxed">
+        経済産業省、IPA「サイバーセキュリティ体制構築・人材確保の手引き 第2版」
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================
+     [7] CISOとの違い
+================================================= -->
+<section id="vs-ciso" class="py-20 sm:py-28 bg-csij-gray">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-14 fade-in">
+      <span class="text-csij-blue text-sm font-bold tracking-widest uppercase">Comparison</span>
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-csij-navy mt-2 leading-snug">
+        CISOが<span class="text-csij-blue">「脳」</span>なら、<br class="hidden sm:inline" />セキュリティマネージャーは<span class="text-csij-blue">「中枢神経」</span>
+      </h2>
+    </div>
+
+    <!-- 比較カード -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10 max-w-4xl mx-auto">
+      <!-- CISO -->
+      <div class="fade-in bg-white rounded-2xl p-7 shadow-md">
+        <div class="flex items-center gap-4 mb-6">
+          <div class="w-14 h-14 bg-csij-navy rounded-2xl flex items-center justify-center flex-shrink-0">
+            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">CISO</p>
+            <p class="text-2xl font-black text-csij-navy">「脳」</p>
+          </div>
+        </div>
+        <dl class="space-y-3 text-sm">
+          <div class="flex gap-3">
+            <dt class="font-bold text-csij-navy w-24 flex-shrink-0">立場</dt>
+            <dd class="text-csij-text">経営層</dd>
+          </div>
+          <div class="flex gap-3">
+            <dt class="font-bold text-csij-navy w-24 flex-shrink-0">リーダーシップ</dt>
+            <dd class="text-csij-text">名目上のリーダー</dd>
+          </div>
+          <div class="flex gap-3">
+            <dt class="font-bold text-csij-navy w-24 flex-shrink-0">主な動き</dt>
+            <dd class="text-csij-text">方針決定・予算承認</dd>
+          </div>
+          <div class="flex gap-3">
+            <dt class="font-bold text-csij-navy w-24 flex-shrink-0">役職</dt>
+            <dd class="text-csij-text">経営幹部（必須）</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- セキュリティマネージャー -->
+      <div class="fade-in bg-gradient-to-br from-csij-navy to-blue-900 rounded-2xl p-7 shadow-xl">
+        <div class="flex items-center gap-4 mb-6">
+          <div class="w-14 h-14 bg-csij-blue rounded-2xl flex items-center justify-center flex-shrink-0">
+            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-csij-blue uppercase tracking-wider">セキュリティマネージャー</p>
+            <p class="text-2xl font-black text-white">「中枢神経」</p>
+          </div>
+        </div>
+        <dl class="space-y-3 text-sm">
+          <div class="flex gap-3">
+            <dt class="font-bold text-csij-blue w-24 flex-shrink-0">立場</dt>
+            <dd class="text-white/85">現場のまとめ役</dd>
+          </div>
+          <div class="flex gap-3">
+            <dt class="font-bold text-csij-blue w-24 flex-shrink-0">リーダーシップ</dt>
+            <dd class="text-white font-bold">事実上のリーダー</dd>
+          </div>
+          <div class="flex gap-3">
+            <dt class="font-bold text-csij-blue w-24 flex-shrink-0">主な動き</dt>
+            <dd class="text-white/85">現場の具体的行動を牽引</dd>
+          </div>
+          <div class="flex gap-3">
+            <dt class="font-bold text-csij-blue w-24 flex-shrink-0">役職</dt>
+            <dd class="text-white/85">役職不問（一担当者でも可）</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- 補足 -->
+    <div class="fade-in bg-csij-light-blue border border-csij-blue/30 rounded-xl p-6 max-w-3xl mx-auto text-sm sm:text-base leading-relaxed">
+      <p class="text-csij-text">
+        中小企業ではCISOがセキュリティマネージャーの役割を兼ねるケースも想定されます。<br />
+        また、1人で全てを担うことが難しい場合は、<strong class="text-csij-navy">複数名が分業</strong>してマネージャー機能を果たすことも有効です。
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================
+     [8] こんな企業に必要です
+================================================= -->
+<section id="target" class="py-20 sm:py-28 bg-white">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-14 fade-in">
+      <span class="text-csij-blue text-sm font-bold tracking-widest uppercase">Target</span>
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-csij-navy mt-2 leading-snug">
+        以下に心当たりがあれば、<br class="hidden sm:inline" />セキュリティマネージャーが<span class="text-csij-red">不在</span>かもしれません
+      </h2>
+    </div>
+
+    <div class="max-w-2xl mx-auto mb-10">
+      <div class="fade-in bg-csij-gray rounded-2xl p-6 sm:p-8 shadow-sm" id="checklist-box">
+        <p class="text-sm text-gray-500 mb-5">当てはまる項目にチェックを入れてください</p>
+        <div class="space-y-3" id="checklist">
+          <label class="checklist-item flex items-start gap-3 p-3 bg-white rounded-xl cursor-pointer hover:bg-csij-light-blue transition-colors">
+            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-csij-navy accent-csij-navy mt-0.5 flex-shrink-0" />
+            <span class="text-sm sm:text-base">セキュリティ施策の意思決定に時間がかかる</span>
+          </label>
+          <label class="checklist-item flex items-start gap-3 p-3 bg-white rounded-xl cursor-pointer hover:bg-csij-light-blue transition-colors">
+            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-csij-navy accent-csij-navy mt-0.5 flex-shrink-0" />
+            <span class="text-sm sm:text-base">CISOはいるが、現場との間に距離がある</span>
+          </label>
+          <label class="checklist-item flex items-start gap-3 p-3 bg-white rounded-xl cursor-pointer hover:bg-csij-light-blue transition-colors">
+            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-csij-navy accent-csij-navy mt-0.5 flex-shrink-0" />
+            <span class="text-sm sm:text-base">セキュリティベンダーの提案を社内で正しく評価できない</span>
+          </label>
+          <label class="checklist-item flex items-start gap-3 p-3 bg-white rounded-xl cursor-pointer hover:bg-csij-light-blue transition-colors">
+            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-csij-navy accent-csij-navy mt-0.5 flex-shrink-0" />
+            <span class="text-sm sm:text-base">インシデント対応が属人的で、横展開が進まない</span>
+          </label>
+          <label class="checklist-item flex items-start gap-3 p-3 bg-white rounded-xl cursor-pointer hover:bg-csij-light-blue transition-colors">
+            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-csij-navy accent-csij-navy mt-0.5 flex-shrink-0" />
+            <span class="text-sm sm:text-base">IT部門とOT部門の連携がうまくいかない</span>
+          </label>
+          <label class="checklist-item flex items-start gap-3 p-3 bg-white rounded-xl cursor-pointer hover:bg-csij-light-blue transition-colors">
+            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-csij-navy accent-csij-navy mt-0.5 flex-shrink-0" />
+            <span class="text-sm sm:text-base">セキュリティ対策がバラバラで全社的な一貫性がない</span>
+          </label>
+          <label class="checklist-item flex items-start gap-3 p-3 bg-white rounded-xl cursor-pointer hover:bg-csij-light-blue transition-colors">
+            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-csij-navy accent-csij-navy mt-0.5 flex-shrink-0" />
+            <span class="text-sm sm:text-base">外部コンサルの助言が現場に浸透しない</span>
+          </label>
+        </div>
+
+        <!-- カウンター -->
+        <div class="mt-6 pt-5 border-t border-gray-200 flex items-center justify-between">
+          <p class="text-sm text-gray-600">チェック数：<strong class="text-csij-navy text-lg check-count" id="check-count">0</strong> / 7</p>
+          <div id="check-alert" class="hidden text-csij-red text-sm font-bold">2つ以上該当 &#8594; 要対策</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 結論コピー -->
+    <div class="fade-in bg-gradient-to-r from-csij-navy to-blue-900 rounded-2xl p-8 text-center shadow-xl max-w-3xl mx-auto">
+      <p class="text-white text-base sm:text-lg leading-relaxed">
+        2つ以上当てはまる場合、<strong class="text-csij-blue text-xl block my-3">セキュリティマネージャーの確保・育成</strong>が<br />
+        サイバーレジリエンス向上への最も効果的な一手になり得ます。
+      </p>
+      <a href="#cta" class="mt-5 inline-flex items-center gap-2 bg-white text-csij-navy font-bold px-7 py-3 rounded-full hover:bg-csij-light-blue transition-colors">
+        ロール定義資料を見る
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================
+     [9] ロール定義の活用方法
+================================================= -->
+<section id="howto" class="py-20 sm:py-28 bg-csij-gray">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-14 fade-in">
+      <span class="text-csij-blue text-sm font-bold tracking-widest uppercase">How to Use</span>
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-csij-navy mt-2 leading-snug">
+        CSIJのロール定義を、<br class="hidden sm:inline" />こう使ってください
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="fade-in bg-white rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow text-center">
+        <div class="w-16 h-16 bg-csij-light-blue rounded-2xl flex items-center justify-center mx-auto mb-6">
+          <svg class="w-8 h-8 text-csij-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-csij-navy text-lg mb-3">自社の現状把握</h3>
+        <p class="text-sm sm:text-base text-csij-text leading-relaxed">
+          既にセキュリティマネージャーの役割を果たしている人材がいないか棚卸しする。いれば、適正に評価する。
+        </p>
+      </div>
+
+      <div class="fade-in bg-white rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow text-center">
+        <div class="w-16 h-16 bg-csij-light-blue rounded-2xl flex items-center justify-center mx-auto mb-6">
+          <svg class="w-8 h-8 text-csij-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-csij-navy text-lg mb-3">採用・育成の指針</h3>
+        <p class="text-sm sm:text-base text-csij-text leading-relaxed">
+          ジョブディスクリプションとスキルマトリクスを活用し、セキュリティマネージャー人材の計画的な確保・育成に取り組む。
+        </p>
+      </div>
+
+      <div class="fade-in bg-white rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow text-center">
+        <div class="w-16 h-16 bg-csij-light-blue rounded-2xl flex items-center justify-center mx-auto mb-6">
+          <svg class="w-8 h-8 text-csij-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-csij-navy text-lg mb-3">対策の最適化（テーラリング）</h3>
+        <p class="text-sm sm:text-base text-csij-text leading-relaxed">
+          自社の事業リスクやIT/OT環境に基づいた、現実的かつ効果的なセキュリティ対策の最適化を推進する。
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================
+     [10] CTA
+================================================= -->
+<section id="cta" class="py-20 sm:py-28 bg-csij-navy">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <div class="fade-in">
+      <span class="inline-block bg-csij-blue/20 text-csij-blue text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full mb-6 border border-csij-blue/40 tracking-wide">
+        無料ダウンロード
+      </span>
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-white mb-4">
+        セキュリティマネージャー<br />ロール定義資料
+      </h2>
+      <p class="text-white/75 text-base sm:text-lg leading-relaxed mb-10 max-w-2xl mx-auto">
+        CSIJでは、セキュリティマネージャーのロール普及を通じて、<br class="hidden sm:inline" />
+        日本企業のサイバーレジリエンス向上を支援しています。
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="#"
+           class="inline-flex items-center justify-center gap-3 bg-white text-csij-navy font-bold px-8 py-4 rounded-full shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all text-sm sm:text-base">
+          <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+          </svg>
+          ロール定義資料をダウンロード（PDF・無料）
+        </a>
+        <a href="mailto:sec@csi-japan.org"
+           class="inline-flex items-center justify-center gap-3 border-2 border-white/60 text-white font-medium px-8 py-4 rounded-full hover:bg-white/10 transition-all text-sm sm:text-base">
+          <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+          CSIJへのお問い合わせ
+        </a>
+      </div>
+
+      <p class="mt-10 text-white/55 text-sm">
+        ご質問・ご相談は CSIJ運営事務局
+        <a href="mailto:sec@csi-japan.org" class="text-csij-blue hover:text-blue-300 underline underline-offset-2 transition-colors">
+          sec@csi-japan.org
+        </a>
+        まで。
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================================================
+     FOOTER
+================================================= -->
+<footer class="bg-csij-navy-dark border-t border-white/10 text-white/60 text-sm">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
+      <!-- ブランド -->
+      <div class="md:col-span-2">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-9 h-9 rounded-md bg-csij-blue flex items-center justify-center flex-shrink-0">
+            <svg viewBox="0 0 36 36" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 4L6 9v9c0 7.18 5.14 13.9 12 15.5C24.86 31.9 30 25.18 30 18V9L18 4z" fill="#fff" fill-opacity="0.9"/>
+              <path d="M14 18l3 3 6-6" stroke="#1B1464" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-white font-bold text-sm tracking-widest">CSIJ</p>
+            <p class="text-white/50 text-xs">Cyber Security Initiative for Japan</p>
+          </div>
+        </div>
+        <p class="text-white/60 text-sm leading-relaxed">
+          CSIJは、日本のサイバーセキュリティ向上を目指す<br />産業横断型のイニシアティブです。
+        </p>
+        <p class="text-white/50 text-xs mt-3">
+          所在地：東京都千代田区平河町2丁目16番1号 平河町森タワー
+        </p>
+      </div>
+
+      <!-- リンク -->
+      <div>
+        <p class="text-white font-bold text-sm mb-4">Contact</p>
+        <ul class="space-y-2 text-sm">
+          <li>
+            <a href="https://www.csi-japan.org/" target="_blank" rel="noopener noreferrer"
+               class="hover:text-csij-blue transition-colors flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+              </svg>
+              www.csi-japan.org
+            </a>
+          </li>
+          <li>
+            <a href="mailto:info@csi-japan.org" class="hover:text-csij-blue transition-colors flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+              info@csi-japan.org
+            </a>
+          </li>
+          <li>
+            <a href="mailto:sec@csi-japan.org" class="hover:text-csij-blue transition-colors flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+              sec@csi-japan.org（人材分科会）
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/40">
+      <p>&copy; 2026 CSIJ. All Rights Reserved.</p>
+      <div class="flex gap-4">
+        <a href="#" class="hover:text-white transition-colors">個人情報保護方針</a>
+        <span>|</span>
+        <a href="#" class="hover:text-white transition-colors">個人情報の取扱い</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ================================================
+     JavaScript
+================================================= -->
+<script>
+  // ===== モバイルメニュー =====
+  const menuBtn = document.getElementById('menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+  menuBtn.addEventListener('click', () => {
+    mobileMenu.classList.toggle('hidden');
+  });
+  // メニュー内リンクをクリックしたら閉じる
+  mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+  });
+
+  // ===== スクロールフェードイン =====
+  const fadeEls = document.querySelectorAll('.fade-in');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  fadeEls.forEach(el => observer.observe(el));
+
+  // ===== カッツモデル バーアニメーション =====
+  const katzBars = document.querySelectorAll('.katz-bar');
+  const katzObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const bar = entry.target;
+        const targetWidth = bar.getAttribute('data-width');
+        setTimeout(() => { bar.style.width = targetWidth; }, 200);
+        katzObserver.unobserve(bar);
+      }
+    });
+  }, { threshold: 0.3 });
+  katzBars.forEach(bar => katzObserver.observe(bar));
+
+  // ===== チェックリスト カウンター =====
+  const checkboxes = document.querySelectorAll('#checklist input[type="checkbox"]');
+  const countEl = document.getElementById('check-count');
+  const alertEl = document.getElementById('check-alert');
+  checkboxes.forEach(cb => {
+    cb.addEventListener('change', () => {
+      const count = [...checkboxes].filter(c => c.checked).length;
+      countEl.textContent = count;
+      if (count >= 2) {
+        alertEl.classList.remove('hidden');
+        countEl.classList.add('text-csij-red');
+      } else {
+        alertEl.classList.add('hidden');
+        countEl.classList.remove('text-csij-red');
+      }
+    });
+  });
+
+  // ===== ヘッダースクロール影 =====
+  const header = document.querySelector('header');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 10) {
+      header.classList.add('shadow-xl');
+    } else {
+      header.classList.remove('shadow-xl');
+    }
+  });
+</script>
+
+</body>
+</html>
